@@ -613,24 +613,24 @@ class DVIDMesh:
         self.server = server
         self.node = node
 
+    # heavily refactored to get around some bugs in dvidtools and bigclust
+    # the original calls `dv.get_meshes()`, which (a) calls a fix routine that
+    # uses deprecated/removed `trimesh` methods, and (b) does not respect the `fix=False`
+    # flag which would let you bypass it
     def get(self, x, lod=None):
         try:
-            m = dv.get_meshes(
-                x,
-                progress=False,
-                output="trimesh",
-                server=self.server,
-                node=self.node,
-                on_error="raise",
-            )[0]
-        except requests.exceptions.HTTPError:
-            print(f" Failed to load mesh for {x} - falling back to alternative service")
-            # If the mesh is missing, try the alternative service
-            # This is slower but should mesh the neuron from scratch
-            url = f"https://ngsupport-bmcp5imp6q-uk.a.run.app/small-mesh?dvid=https://emdata-mcns.janelia.org&uuid={self.node}&body={x}&segmentation=segmentation"
+            url = f"{self.server}/api/node/{self.node}/segmentation_meshes/key/{x}.ngmesh"
             r = requests.get(url)
             r.raise_for_status()
-            m = dv.decode.read_ngmesh(r.content)
+            m = dv.decode.read_ngmesh(r.content, fix=False)
+
+        except (requests.exceptions.HTTPError):
+            print(f" Failed to load mesh for {x} - falling back to alternative service")
+            # If the mesh is missing, this service should create it on the fly
+            url = f"https://ngsupport-bmcp5imp6q-uk.a.run.app/small-mesh?dvid={self.server}&uuid={self.node}&body={x}&segmentation=segmentation"
+            r = requests.get(url)
+            r.raise_for_status()
+            m = dv.decode.read_ngmesh(r.content, fix=False)
 
         return {int(x): m}
 
