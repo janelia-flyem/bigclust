@@ -283,6 +283,7 @@ class Dendrogram(Figure):
         )
         self.key_events["Escape"] = lambda: self.deselect_all()
         self.key_events["l"] = lambda: self.toggle_labels()
+        self.key_events["c"] = lambda: self._copy_ids_to_clipboard()
 
         def _toggle_last_label():
             """Toggle between the last label and the original labels."""
@@ -1150,8 +1151,8 @@ class Dendrogram(Figure):
                 continue
             self._hinge_label_visuals[ix].visible = False
 
-    def show_controls(self):
-        """Show controls."""
+    def _create_controls(self):
+        """Create the controls."""
         if self._is_jupyter:
             print("Currently not supported")
         else:
@@ -1161,7 +1162,11 @@ class Dendrogram(Figure):
                     labels=list(set(self._labels)),
                     datasets=list(set(self._markers)),
                 )
-            self._controls.show()
+
+    def show_controls(self):
+        """Show controls."""
+        self._create_controls()
+        self._controls.show()
 
     def _toggle_controls(self):
         """Switch controls on and off."""
@@ -1170,11 +1175,18 @@ class Dendrogram(Figure):
                 self.widget.toolbar.toggle()
         else:
             if not hasattr(self, "_controls"):
-                self.show_controls()
+                self._create_controls()
             elif self._controls.isVisible():
                 self.hide_controls()
             else:
                 self.show_controls()
+
+    def _copy_ids_to_clipboard(self):
+        """Copy selected IDs to clipboard."""
+        if not hasattr(self, "_controls"):
+            self._create_controls()
+        self._controls.selected_to_clipboard()
+
 
     @update_figure
     def find_label(

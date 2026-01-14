@@ -274,6 +274,7 @@ The top window contains the dendrogram, the bottom is your 3D viewer.
 - shift + mouse drag to select neurons (selected neurons should appear in the viewer if there is one)
 - `escape` to clear the selection
 - hover over a dendrogram leaf to show extra information (see `hover_info` parameter)
+- `c` to copy selected IDs to the clipboard 
 
 #### 3D Viewer:
 - scroll up/down to zoom in/out
@@ -282,7 +283,7 @@ The top window contains the dendrogram, the bottom is your 3D viewer.
 - `1`/`2`/`3` to center the view to frontal/dorsal/lateral
 
 #### Controls GUI
-In addition to the direct controls mentioend above, you can press `C` while either the viewer or the dendrogram/scatter window
+In addition to the direct controls mentioend above, you can press `g` while either the viewer or the dendrogram/scatter window
 is active to bring up a GUI control panel:
 - for the viewer, this lets you toggle and recolor individual objects (neurons)
 - for the dendrogram/scatter plot, this lets you:
